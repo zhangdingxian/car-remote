@@ -380,17 +380,22 @@
   .gyro-level .bar { flex: 1; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; }
   .gyro-level .bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #6ee7b7, #38bdf8, #fbbf24); transition: width .12s linear; }
   .gyro-level output { min-width: 34px; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
-  .gyro-actions { display: flex; gap: 10px; width: 100%; margin-top: 14px; }
-  .gyro-actions .btn { flex: 1; height: 48px; font-size: 15px; }
+  .gyro-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 14px; }
+  .gyro-actions .btn { height: 48px; font-size: 15px; padding: 0 10px; }
+  .gyro-actions .btn.primary { grid-column: 1 / -1; }
   .gyro-actions .btn.ghost:disabled { opacity: .45; cursor: default; }
   .gyro-status { margin: 10px 2px 0; min-height: 32px; font-size: 12px; line-height: 1.55; color: var(--muted); text-align: center; }
   .gyro-status.ok { color: #a7f3d0; }
   .gyro-status.warn { color: var(--amber); }
   .gyro-status.err { color: var(--red); }
 
-  /* ---------- 横屏版（点按钮即生效，不依赖系统方向；手机竖着也是左右分栏） ---------- */
-  .rotate-tip { display: none; }
-  body.mode-landscape .app {
+  /* ---------- 横屏版与陀螺仪版共用的横向布局（横拿手机左右分栏） ---------- */
+  .rotate-tip {
+    display: none; margin: 0 0 8px; padding: 7px 10px; border-radius: 12px;
+    border: 1px dashed rgba(56, 189, 248, .45); background: rgba(56, 189, 248, .1);
+    color: #bfe6ff; font-size: 12px; line-height: 1.45; text-align: center;
+  }
+  body.wide-layout .app {
     max-width: 920px; height: 100vh; height: 100dvh;
     display: grid; align-content: stretch;
     grid-template-columns: minmax(0, 1fr) minmax(132px, 232px);
@@ -399,19 +404,19 @@
     gap: 10px;
     padding: calc(10px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
   }
-  body.mode-landscape .top { grid-area: top; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-  body.mode-landscape .title-row { flex: 1 1 150px; align-items: center; }
-  body.mode-landscape .sub { display: none; }
-  body.mode-landscape h1 { font-size: 16px; }
-  body.mode-landscape .connect-row { flex: 0 0 auto; }
-  body.mode-landscape .connect-row .btn { height: 38px; padding: 0 14px; font-size: 14px; }
-  body.mode-landscape #connectAllBtn { display: none; }
-  body.mode-landscape .mode-row { flex: 0 1 auto; order: 3; }
-  body.mode-landscape .mode-switch { min-width: 240px; }
-  body.mode-landscape .mode-btn { height: 30px; font-size: 11.5px; }
-  body.mode-landscape .card { padding: 12px; border-radius: 18px; }
-  body.mode-landscape #classicCard { grid-area: control; display: flex; flex-direction: column; min-height: 0; padding: 10px; }
-  body.mode-landscape .dpad {
+  body.wide-layout .top { grid-area: top; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  body.wide-layout .title-row { flex: 1 1 150px; align-items: center; }
+  body.wide-layout .sub { display: none; }
+  body.wide-layout h1 { font-size: 16px; }
+  body.wide-layout .connect-row { flex: 0 0 auto; }
+  body.wide-layout .connect-row .btn { height: 38px; padding: 0 14px; font-size: 14px; }
+  body.wide-layout #connectAllBtn { display: none; }
+  body.wide-layout .mode-row { flex: 0 1 auto; order: 3; }
+  body.wide-layout .mode-switch { min-width: 240px; }
+  body.wide-layout .mode-btn { height: 30px; font-size: 11.5px; }
+  body.wide-layout .card { padding: 12px; border-radius: 18px; }
+  body.wide-layout #classicCard { grid-area: control; display: flex; flex-direction: column; min-height: 0; padding: 10px; }
+  body.wide-layout .dpad {
     flex: 1; min-height: 0;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: repeat(3, minmax(0, 1fr));
@@ -419,32 +424,75 @@
     grid-template-areas: "up . left" ". stop ." "down . right";
     gap: 10px;
   }
-  body.mode-landscape .key { border-radius: 18px; min-height: 0; }
-  body.mode-landscape #classicCard .hint { display: none; }
-  body.mode-landscape .speed-card { grid-area: speed; align-self: start; }
-  body.mode-landscape .speed-head { font-size: 12px; }
-  body.mode-landscape .speed-head output { font-size: 20px; }
-  body.mode-landscape .speed-row { margin-top: 4px; gap: 8px; }
-  body.mode-landscape .round { width: 34px; height: 34px; font-size: 18px; }
-  body.mode-landscape .ticks { display: none; }
-  body.mode-landscape .track-card { grid-area: track; }
-  body.mode-landscape .track-card .hint { display: none; }
-  body.mode-landscape .track-btn { padding: 10px 12px; }
+  body.wide-layout .key { border-radius: 18px; min-height: 0; }
+  body.wide-layout #classicCard .hint { display: none; }
+  body.wide-layout .speed-card { grid-area: speed; align-self: start; }
+  body.wide-layout .speed-head { font-size: 12px; }
+  body.wide-layout .speed-head output { font-size: 20px; }
+  body.wide-layout .speed-row { margin-top: 4px; gap: 8px; }
+  body.wide-layout .round { width: 34px; height: 34px; font-size: 18px; }
+  body.wide-layout .ticks { display: none; }
+  body.wide-layout .track-card { grid-area: track; }
+  body.wide-layout .track-card .hint { display: none; }
+  body.wide-layout .track-btn { padding: 10px 12px; }
+  /* 陀螺仪也使用横屏布局：左侧大表盘 + 右侧读数/操作 */
+  body.wide-layout #gyroCard { grid-area: control; display: flex; flex-direction: column; min-height: 0; padding: 10px; }
+  body.wide-layout .gyro-wrap {
+    flex: 1; min-height: 0; width: 100%; padding: 0;
+    display: grid; align-items: center; align-content: center;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    grid-template-areas: "dial readout" "dial tilt" "dial level" "dial actions" "dial status";
+    column-gap: 14px; row-gap: 2px;
+  }
+  body.wide-layout .gyro-dial { grid-area: dial; width: var(--gyro-dial, min(44vh, 30vw, 240px)); height: auto; aspect-ratio: 1; justify-self: center; }
+  body.wide-layout .gyro-readout { grid-area: readout; margin: 0; text-align: left; }
+  body.wide-layout .gyro-tilt { grid-area: tilt; margin: 0; text-align: left; }
+  body.wide-layout .gyro-level { grid-area: level; margin-top: 6px; }
+  body.wide-layout .gyro-actions { grid-area: actions; margin-top: 10px; gap: 8px; }
+  body.wide-layout .gyro-actions .btn { height: 40px; padding: 0 8px; font-size: 13.5px; }
+  body.wide-layout .gyro-status { grid-area: status; align-self: start; margin: 6px 0 0; min-height: 0; text-align: left; font-size: 11.5px; line-height: 1.5; }
+  body.wide-layout #gyroCard > .hint { display: none; }
+  /* 横屏版显示经典按键，陀螺仪版只显示陀螺仪面板 */
+  body.mode-landscape #gyroCard { display: none; }
+  body.mode-gyro #classicCard { display: none; }
   /* 手机竖着拿时：横屏版改成单列，按键依然比经典版大，速度/循迹各占一行 */
   @media (orientation: portrait) {
-    body.mode-landscape .app {
+    body.wide-layout:not(.force-landscape) .app {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto minmax(0, 1fr) auto auto;
       grid-template-areas: "top" "control" "speed" "track";
       gap: 8px;
       padding: calc(8px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
     }
-    body.mode-landscape .mode-row { flex: 1 1 100%; order: 4; min-width: 0; }
-    body.mode-landscape .mode-switch { min-width: 0; width: 100%; }
-    body.mode-landscape .speed-card { width: 100%; }
-    body.mode-landscape .track-btn { padding: 8px 12px; }
-    body.mode-landscape .track-btn .track-text small { display: none; }
+    body.wide-layout:not(.force-landscape) .mode-row { flex: 1 1 100%; order: 4; min-width: 0; }
+    body.wide-layout:not(.force-landscape) .mode-switch { min-width: 0; width: 100%; }
+    body.wide-layout:not(.force-landscape) .speed-card { width: 100%; }
+    body.wide-layout:not(.force-landscape) .track-btn { padding: 8px 12px; }
+    body.wide-layout:not(.force-landscape) .track-btn .track-text small { display: none; }
+    /* 陀螺仪竖拿时仍保持左右结构，并在最上方提示横拿手机 */
+    body.mode-gyro:not(.force-landscape) .rotate-tip { display: block; }
+    body.wide-layout:not(.force-landscape) .gyro-dial { width: min(38vw, 190px); }
+    body.mode-gyro:not(.force-landscape) .app {
+      grid-template-rows: auto auto auto auto;
+      grid-template-areas: "top" "control" "speed" "track";
+      align-content: start;
+    }
+    body.mode-gyro:not(.force-landscape) .top { flex-direction: column; align-items: stretch; gap: 10px; }
+    body.mode-gyro:not(.force-landscape) .title-row { flex: none; }
+    body.mode-gyro:not(.force-landscape) .mode-row { flex: 0 0 auto; }
   }
+  /* 点「横屏」按钮却锁不了系统方向时（iPhone 等）的兜底：把整个界面转 90° */
+  body.force-landscape { overflow: hidden; overflow: clip; }
+  body.force-landscape .app {
+    position: fixed; left: 50%; top: 50%;
+    width: var(--fl-w, 100vh); height: var(--fl-h, 100vw);
+    max-width: none; margin: 0;
+    transform: translate(-50%, -50%) rotate(90deg);
+    transform-origin: center;
+    overflow: hidden;
+  }
+  body.force-landscape .rotate-tip { display: none; }
 
   /* ---------- 非经典版：收起长内容，日志弹出显示 ---------- */
   body:not(.mode-classic) .log-card,
@@ -460,7 +508,7 @@
   }
   body.show-log .log { height: 30vh; height: 30dvh; }
   @media (max-height: 760px) {
-    body.mode-landscape .app {
+    body.wide-layout .app {
       gap: 8px;
       padding: calc(8px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
     }
@@ -478,6 +526,10 @@
     touch-action: manipulation;
   }
   .icon-btn:hover, .icon-btn:focus-visible { color: var(--text); background: rgba(255, 255, 255, .08); }
+  .icon-btn[aria-pressed="true"] {
+    color: var(--text); border-color: rgba(56, 189, 248, .6); background: rgba(56, 189, 248, .16);
+  }
+  body:not(.mode-gyro) #landscapeBtn { display: none; }
   body.sheet-open { overflow: hidden; }
   .sheet {
     position: fixed; inset: 0; z-index: 100;
@@ -534,6 +586,7 @@
         <p class="sub" id="deviceSub">自动识别蓝牙模块 · JDY-23 / HM-10 / NUS 等</p>
       </div>
       <div class="title-tools">
+        <button id="landscapeBtn" type="button" class="icon-btn" aria-pressed="false" aria-label="切换横屏显示">横屏</button>
         <button id="compatOpen" type="button" class="icon-btn" aria-label="蓝牙模块与手机兼容设置">兼容</button>
         <span id="connBadge" class="badge off"><span class="dot"></span><span id="connText">未连接</span></span>
       </div>
@@ -615,6 +668,7 @@
   </section>
 
   <section class="card" id="gyroCard">
+    <p class="rotate-tip">↻ 请把手机横过来使用陀螺仪，操控更稳</p>
     <div class="gyro-wrap">
       <div class="gyro-dial" id="gyroDial" aria-label="陀螺仪姿态指示">
         <span class="gyro-hint n">前 ▲</span>
@@ -633,11 +687,12 @@
       </div>
       <div class="gyro-actions">
         <button id="gyroStartBtn" type="button" class="btn primary"><span id="gyroStartLabel">开启陀螺仪</span></button>
-        <button id="gyroCalBtn" type="button" class="btn ghost">校准为零点</button>
+        <button id="gyroLandBtn" type="button" class="btn ghost" aria-pressed="false">横屏</button>
+        <button type="button" id="gyroCalBtn" class="btn ghost">校准为零点</button>
       </div>
-      <p class="gyro-status" id="gyroStatus">倾斜手机控制方向：前倾前进、后倾后退、左右倾斜转向；摆正自动停车。</p>
+      <p class="gyro-status" id="gyroStatus">请横拿手机：向前倾前进、向后倾后退、左右倾转向；摆正自动停车。</p>
     </div>
-    <p class="hint">iPhone 需在弹窗里允许「运动与方向访问」；开启后首次读数会自动把当前姿势当作零点，也可以随时点「校准为零点」以当前姿势重新对中。</p>
+    <p class="hint">横拿手机（横屏）；iPhone 需在弹窗里允许「运动与方向访问」；开启后首次读数会自动把当前姿势当作零点，也可以随时点「校准为零点」以当前姿势重新对中。</p>
   </section>
 
   <section class="card speed-card">
@@ -849,6 +904,8 @@
     unsupported: $('unsupported'),
     modeButtons: Array.from(document.querySelectorAll('.mode-btn')),
     logToggle: $('logToggle'),
+    landscapeBtn: $('landscapeBtn'),
+    gyroLandBtn: $('gyroLandBtn'),
     throttle: $('throttleFader'),
     steer: $('steerFader'),
     stick: $('stick'),
@@ -1951,12 +2008,55 @@
     lastEventAt: 0,
     startedAt: 0,
     hasEverRead: false,
+    screenAngle: 0,
     timer: null,
     tick: 0,
     cmd: 'X',
     sentSpeed: 0,
     noData: false,
   };
+
+  // 把原始 beta / gamma 换算成「屏幕坐标系」下的前后倾（dp）和左右倾（dg）。
+  // DeviceOrientation 的 beta/gamma 固定在手机机身坐标上，手机横拿后必须换轴换号，
+  // 否则横屏时上下和左右的方向都会对不上。iPhone 的 screen.orientation 不可靠，
+  // 因此优先用 window.orientation（0 / 90 / -90 / 180）。
+  function normalizeScreenAngle(angle) {
+    const n = Number(angle);
+    if (!Number.isFinite(n)) return 0;
+    const mod = ((n % 360) + 360) % 360;
+    if (mod === 90) return 90;
+    if (mod === 270) return -90;
+    if (mod === 180) return 180;
+    return 0;
+  }
+
+  function currentScreenAngle() {
+    if (typeof window.orientation === 'number') return normalizeScreenAngle(window.orientation);
+    if (window.screen && screen.orientation && typeof screen.orientation.angle === 'number') {
+      return normalizeScreenAngle(screen.orientation.angle);
+    }
+    return 0;
+  }
+
+  function tiltFromRaw(db, dg, angle) {
+    if (angle === 90) return { dp: -dg, dg: db };
+    if (angle === -90) return { dp: dg, dg: -db };
+    if (angle === 180) return { dp: -db, dg: -dg };
+    return { dp: db, dg: dg };
+  }
+
+  // 检测屏幕方向变化；方向一变，原来的零点就不再适用，自动重新校准。
+  function syncGyroScreenAngle() {
+    const angle = currentScreenAngle();
+    if (angle === gyro.screenAngle) return false;
+    gyro.screenAngle = angle;
+    gyro.baseBeta = null;
+    gyro.baseGamma = null;
+    if (gyro.running && gyro.hasEverRead) {
+      setGyroStatus('屏幕方向已变化，自动重新校准：倾角已按新的屏幕方向换算', 'ok');
+    }
+    return true;
+  }
 
   function setGyroStatus(text, kind) {
     el.gyroStatus.textContent = text;
@@ -1998,8 +2098,9 @@
     if (!fresh || gyro.baseBeta == null) {
       return { fresh, dp: 0, dg: 0, throttle: null, steer: null, level: 0 };
     }
-    const dp = gyro.beta - gyro.baseBeta;
-    const dg = gyro.gamma - gyro.baseGamma;
+    const tilt = tiltFromRaw(gyro.beta - gyro.baseBeta, gyro.gamma - gyro.baseGamma, gyro.screenAngle);
+    const dp = tilt.dp;
+    const dg = tilt.dg;
     let throttle = null;
     let steer = null;
     if (dp < -GYRO_DEADZONE) throttle = 'W';
@@ -2014,6 +2115,7 @@
 
   function gyroTick() {
     if (!gyro.running) return;
+    syncGyroScreenAngle();
     const wanted = gyroWanted();
     renderGyroMotion(wanted.dp, wanted.dg);
     if (!state.connected) return;
@@ -2075,10 +2177,11 @@
     gyro.gamma = gamma;
     gyro.lastEventAt = Date.now();
     gyro.hasEverRead = true;
+    syncGyroScreenAngle();
     if (gyro.baseBeta == null) {
       gyro.baseBeta = beta;
       gyro.baseGamma = gamma;
-      setGyroStatus('已开启并自动校准：前倾前进、后倾后退、左右倾斜转向', 'ok');
+      setGyroStatus('已开启并自动校准：横拿手机，前倾前进、后倾后退、左右倾斜转向', 'ok');
     }
   }
 
@@ -2114,13 +2217,14 @@
       gyro.startedAt = Date.now();
       gyro.hasEverRead = false;
       gyro.noData = false;
+      gyro.screenAngle = currentScreenAngle();
       gyro.cmd = 'X';
       gyro.sentSpeed = 0;
       gyro.tick = 0;
       window.addEventListener('deviceorientation', onOrientation);
       gyro.timer = setInterval(gyroTick, GYRO_TICK_MS);
       renderGyroControls();
-      setGyroStatus('正在等待陀螺仪数据…（首次读数会自动校准为零点）', '');
+      setGyroStatus('正在等待陀螺仪数据…（建议横拿手机，首次读数会自动校准为零点）', '');
       addLog('陀螺仪模式已开启', 'ok');
       buzz(8);
     } finally {
@@ -2177,16 +2281,124 @@
   renderGyroControls();
   if (!gyro.supported) setGyroStatus('这个浏览器不支持陀螺仪（DeviceOrientation）', 'warn');
 
+  /* ---------------- 横屏：全屏+方向锁定，锁不了就 CSS 旋转兜底 ---------------- */
+  let landscapeWanted = false;
+
+  function wideMode() {
+    return document.body.classList.contains('mode-gyro') || document.body.classList.contains('mode-landscape');
+  }
+
+  function updateForceLayout() {
+    const vv = window.visualViewport;
+    const vw = Math.round((vv && vv.width) || window.innerWidth);
+    const vh = Math.round((vv && vv.height) || window.innerHeight);
+    document.documentElement.style.setProperty('--fl-w', vh + 'px');
+    document.documentElement.style.setProperty('--fl-h', vw + 'px');
+    const shortSide = Math.min(vw, vh);
+    const longSide = Math.max(vw, vh);
+    document.documentElement.style.setProperty('--gyro-dial', Math.min(shortSide * 0.44, longSide * 0.30, 240) + 'px');
+  }
+
+  function updateLandscapeUI() {
+    if (el.landscapeBtn) {
+      el.landscapeBtn.textContent = landscapeWanted ? '还原' : '横屏';
+      el.landscapeBtn.setAttribute('aria-pressed', landscapeWanted ? 'true' : 'false');
+    }
+    if (el.gyroLandBtn) {
+      el.gyroLandBtn.textContent = landscapeWanted ? '退出横屏' : '横屏';
+      el.gyroLandBtn.setAttribute('aria-pressed', landscapeWanted ? 'true' : 'false');
+    }
+  }
+
+  function handleViewportChange() {
+    updateForceLayout();
+    if (landscapeWanted && wideMode()) {
+      document.body.classList.toggle('force-landscape', window.innerWidth <= window.innerHeight);
+    }
+    updateLandscapeUI();
+  }
+
+  function exitLandscape() {
+    landscapeWanted = false;
+    document.body.classList.remove('force-landscape');
+    try {
+      if (window.screen && screen.orientation && typeof screen.orientation.unlock === 'function') screen.orientation.unlock();
+    } catch (_) {}
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        const result = document.exitFullscreen();
+        if (result && typeof result.catch === 'function') result.catch(() => {});
+      }
+    } catch (_) {}
+    updateForceLayout();
+    updateLandscapeUI();
+  }
+
+  async function toggleLandscape() {
+    if (landscapeWanted) { exitLandscape(); return; }
+    if (!wideMode()) return;
+    landscapeWanted = true;
+    updateForceLayout();
+    updateLandscapeUI();
+    // 1) 先尝试全屏 + 锁定系统方向（Android Chrome / Edge 通常可用）
+    try {
+      if (!document.fullscreenElement && typeof document.documentElement.requestFullscreen === 'function') {
+        await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+      }
+    } catch (_) {}
+    if (!landscapeWanted) return;
+    try {
+      if (window.screen && screen.orientation && typeof screen.orientation.lock === 'function') {
+        await screen.orientation.lock('landscape');
+      }
+    } catch (_) {}
+    if (!landscapeWanted) return;
+    // 2) iPhone Safari 等锁不了方向时：CSS 把整个界面转 90°
+    requestAnimationFrame(() => {
+      if (!landscapeWanted) return;
+      document.body.classList.toggle('force-landscape', window.innerWidth <= window.innerHeight);
+      updateForceLayout();
+      updateLandscapeUI();
+    });
+  }
+
+  [el.landscapeBtn, el.gyroLandBtn].forEach((btn) => {
+    if (!btn) return;
+    btn.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      buzz(8);
+      toggleLandscape();
+    });
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && landscapeWanted) {
+      landscapeWanted = false;
+      document.body.classList.remove('force-landscape');
+      try {
+        if (window.screen && screen.orientation && typeof screen.orientation.unlock === 'function') screen.orientation.unlock();
+      } catch (_) {}
+      updateForceLayout();
+      updateLandscapeUI();
+    }
+  });
+  window.addEventListener('resize', handleViewportChange);
+  window.addEventListener('orientationchange', () => setTimeout(handleViewportChange, 120));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', handleViewportChange);
+  updateForceLayout();
+
   /* ---------------- 界面版本切换 ---------------- */
   const MODES = ['classic', 'landscape', 'slider', 'joystick', 'gyro'];
   function setMode(mode) {
     if (!MODES.includes(mode)) mode = 'classic';
     if (gyro.running) stopGyro(true);
+    if (landscapeWanted && mode !== 'gyro' && mode !== 'landscape') exitLandscape();
     releaseInputs();
     document.body.classList.remove('mode-classic', 'mode-landscape', 'mode-slider', 'mode-joystick', 'mode-gyro');
     document.body.classList.add('mode-' + mode);
+    document.body.classList.toggle('wide-layout', mode === 'landscape' || mode === 'gyro');
     if (mode === 'gyro' && !gyro.running) {
-      setGyroStatus('倾斜手机控制方向：前倾前进、后倾后退、左右倾斜转向；摆正自动停车。', '');
+      setGyroStatus('请横拿手机：前倾前进、后倾后退、左右倾斜转向；摆正自动停车。', '');
     }
     document.body.classList.remove('show-log');
     el.logToggle.setAttribute('aria-pressed', 'false');
@@ -2195,6 +2407,7 @@
       btn.classList.toggle('on', on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    updateLandscapeUI();
     try { localStorage.setItem('carRemoteMode', mode); } catch (_) {}
   }
 
