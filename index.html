@@ -2185,7 +2185,36 @@
     }
   }
 
-  async function startGyro() {
+  function gyroPermissionErrorText(err) {
+    if (err && err.name === 'NotAllowedError') {
+      return '陀螺仪还没有获得授权。请直接点「开启陀螺仪」按钮重试，弹窗出现时选择「允许」；如果仍然失败，请在 设置 → Safari 浏览器 → 运动与方向访问 中为网站开启权限，然后重新载入页面再试';
+    }
+    return '陀螺仪权限请求失败：' + errText(err);
+  }
+
+  function beginGyro() {
+    gyro.running = true;
+    gyro.baseBeta = null;
+    gyro.baseGamma = null;
+    gyro.beta = null;
+    gyro.gamma = null;
+    gyro.lastEventAt = 0;
+    gyro.startedAt = Date.now();
+    gyro.hasEverRead = false;
+    gyro.noData = false;
+    gyro.screenAngle = currentScreenAngle();
+    gyro.cmd = 'X';
+    gyro.sentSpeed = 0;
+    gyro.tick = 0;
+    window.addEventListener('deviceorientation', onOrientation);
+    gyro.timer = setInterval(gyroTick, GYRO_TICK_MS);
+    renderGyroControls();
+    setGyroStatus('正在等待陀螺仪数据…（建议横拿手机，首次读数会自动校准为零点）', '');
+    addLog('陀螺仪模式已开启', 'ok');
+    buzz(8);
+  }
+
+  function startGyro() {
     if (gyro.starting) return;
     if (!state.connected) {
       setGyroStatus('请先连接小车，再开启陀螺仪', 'warn');
@@ -2197,39 +2226,39 @@
       setGyroStatus('这个浏览器不支持陀螺仪（DeviceOrientation）', 'warn');
       return;
     }
-    gyro.starting = true;
-    try {
-      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-        let result;
-        try { result = await DeviceOrientationEvent.requestPermission(); }
-        catch (err) { setGyroStatus('陀螺仪权限请求失败：' + errText(err), 'err'); return; }
-        if (result !== 'granted') {
-          setGyroStatus('陀螺仪权限被拒绝。iPhone：设置 → Safari 浏览器 → 运动与方向访问 → 打开，然后回来重试', 'warn');
+    // 关键：iOS Safari 要求 requestPermission() 在 click 用户手势里同步调用。
+    // 这里不能先 await 其它东西；调用本身也必须是点击处理器里的第一步之一。
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      gyro.starting = true;
+      let request;
+      try {
+        request = DeviceOrientationEvent.requestPermission();
+      } catch (err) {
+        gyro.starting = false;
+        const msg = gyroPermissionErrorText(err);
+        setGyroStatus(msg, 'err');
+        addLog(msg, 'err');
+        return;
+      }
+      Promise.resolve(request).then((result) => {
+        gyro.starting = false;
+        if (result === 'granted') {
+          if (document.body.classList.contains('mode-gyro')) beginGyro();
+          else addLog('陀螺仪已授权，但已经切换到别的界面，未启动', 'info');
           return;
         }
-      }
-      gyro.running = true;
-      gyro.baseBeta = null;
-      gyro.baseGamma = null;
-      gyro.beta = null;
-      gyro.gamma = null;
-      gyro.lastEventAt = 0;
-      gyro.startedAt = Date.now();
-      gyro.hasEverRead = false;
-      gyro.noData = false;
-      gyro.screenAngle = currentScreenAngle();
-      gyro.cmd = 'X';
-      gyro.sentSpeed = 0;
-      gyro.tick = 0;
-      window.addEventListener('deviceorientation', onOrientation);
-      gyro.timer = setInterval(gyroTick, GYRO_TICK_MS);
-      renderGyroControls();
-      setGyroStatus('正在等待陀螺仪数据…（建议横拿手机，首次读数会自动校准为零点）', '');
-      addLog('陀螺仪模式已开启', 'ok');
-      buzz(8);
-    } finally {
-      gyro.starting = false;
+        const msg = '陀螺仪权限被拒绝。iPhone：设置 → Safari 浏览器 → 运动与方向访问 → 打开，然后回来重试';
+        setGyroStatus(msg, 'warn');
+        addLog('陀螺仪权限未允许：' + result, 'warn');
+      }, (err) => {
+        gyro.starting = false;
+        const msg = gyroPermissionErrorText(err);
+        setGyroStatus(msg, 'err');
+        addLog(msg, 'err');
+      });
+      return;
     }
+    beginGyro();
   }
 
   function stopGyro(silent) {
@@ -2269,8 +2298,9 @@
     buzz(8);
   }
 
-  el.gyroStartBtn.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
+  // 必须用 click：iOS 只把 click 视为可弹陀螺仪授权框的用户手势，
+  // pointerdown 会报 NotAllowedError: requires a user gesture to prompt。
+  el.gyroStartBtn.addEventListener('click', () => {
     if (gyro.running) stopGyro(false);
     else startGyro();
   });
@@ -2426,9 +2456,14 @@
     buzz(6);
   });
 
-  // 给所有按钮铺上 iOS 透明 switch 覆盖层（点击时由原生开关触发震动）
+  // 给所有按钮铺上 iOS 透明 switch 覆盖层（点击时由原生开关触发震动）。
+  // 陀螺仪按钮除外：它需要真正的 click 事件直接触发 requestPermission，
+  // 不能被透明 label 截走点击，否则 iOS 会判定不是有效用户手势。
   if (isIOS || FORCE_HAPTIC_OVERLAY) {
-    document.querySelectorAll('button').forEach((btn) => addIOSSwitchHaptic(btn));
+    document.querySelectorAll('button').forEach((btn) => {
+      if (btn === el.gyroStartBtn) return;
+      addIOSSwitchHaptic(btn);
+    });
   }
 
   /* 初始化 */
