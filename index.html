@@ -7,6 +7,7 @@
 <title>蓝牙小车遥控器</title>
 <style>
   :root {
+    color-scheme: dark;
     --bg: #0b1220;
     --card: rgba(255, 255, 255, .045);
     --line: rgba(255, 255, 255, .09);
@@ -31,11 +32,13 @@
     user-select: none;
     -webkit-user-select: none;
     touch-action: manipulation;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
   }
   .app {
     max-width: 460px;
     margin: 0 auto;
-    padding: 22px 16px 18px;
+    padding: calc(22px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -208,7 +211,7 @@
   .foot b { color: #b9c8e0; font-weight: 600; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media (max-height: 760px) {
-    .app { padding-top: 14px; gap: 10px; }
+    .app { padding-top: calc(14px + env(safe-area-inset-top, 0px)); gap: 10px; }
     .dpad { grid-auto-rows: 72px; }
     .log { height: 84px; }
   }
@@ -292,7 +295,7 @@
   /* ---------- 摇杆版 ---------- */
   .stick-wrap { display: flex; flex-direction: column; align-items: center; padding: 4px 0 2px; }
   .stick {
-    position: relative; width: min(72vw, 288px); aspect-ratio: 1; border-radius: 50%;
+    position: relative; width: min(72vw, 288px); height: min(72vw, 288px); aspect-ratio: 1; border-radius: 50%;
     background:
       radial-gradient(circle at 50% 50%, rgba(56, 189, 248, .16), transparent 62%),
       radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .05), rgba(255, 255, 255, .012) 72%);
@@ -333,7 +336,7 @@
   /* ---------- 陀螺仪版 ---------- */
   .gyro-wrap { display: flex; flex-direction: column; align-items: center; padding: 4px 0 2px; }
   .gyro-dial {
-    position: relative; width: min(68vw, 264px); aspect-ratio: 1; border-radius: 50%;
+    position: relative; width: min(68vw, 264px); height: min(68vw, 264px); aspect-ratio: 1; border-radius: 50%;
     background:
       radial-gradient(circle at 50% 50%, rgba(56, 189, 248, .14), transparent 62%),
       radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .05), rgba(255, 255, 255, .012) 72%);
@@ -388,12 +391,13 @@
   /* ---------- 横屏版（点按钮即生效，不依赖系统方向；手机竖着也是左右分栏） ---------- */
   .rotate-tip { display: none; }
   body.mode-landscape .app {
-    max-width: 920px; height: 100dvh;
+    max-width: 920px; height: 100vh; height: 100dvh;
     display: grid; align-content: stretch;
     grid-template-columns: minmax(0, 1fr) minmax(132px, 232px);
     grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas: "top top" "control speed" "control track";
-    gap: 10px; padding: 10px 14px;
+    gap: 10px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
   }
   body.mode-landscape .top { grid-area: top; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
   body.mode-landscape .title-row { flex: 1 1 150px; align-items: center; }
@@ -432,7 +436,8 @@
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto minmax(0, 1fr) auto auto;
       grid-template-areas: "top" "control" "speed" "track";
-      gap: 8px; padding: 8px 10px;
+      gap: 8px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
     }
     body.mode-landscape .mode-row { flex: 1 1 100%; order: 4; min-width: 0; }
     body.mode-landscape .mode-switch { min-width: 0; width: 100%; }
@@ -451,14 +456,73 @@
     left: 50%; bottom: 12px; transform: translateX(-50%);
     width: min(92vw, 430px);
     background: rgba(11, 18, 32, .97);
-    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   }
-  body.show-log .log { height: 30dvh; }
+  body.show-log .log { height: 30vh; height: 30dvh; }
   @media (max-height: 760px) {
-    body.mode-landscape .app { gap: 8px; padding: 8px 10px; }
+    body.mode-landscape .app {
+      gap: 8px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
+    }
     .fader.vertical { height: 232px; }
     .fader.horizontal { height: 104px; }
   }
+
+  /* ---------- 兼容设置 ---------- */
+  .title-tools { display: flex; align-items: center; gap: 8px; flex: none; }
+  .icon-btn {
+    appearance: none; height: 34px; padding: 0 10px; border-radius: 12px;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, .04);
+    color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+    touch-action: manipulation;
+  }
+  .icon-btn:hover, .icon-btn:focus-visible { color: var(--text); background: rgba(255, 255, 255, .08); }
+  body.sheet-open { overflow: hidden; }
+  .sheet {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .sheet-backdrop {
+    position: absolute; inset: 0; background: rgba(2, 6, 16, .68);
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  }
+  .sheet-panel {
+    position: relative; width: min(100vw, 460px); max-height: 88vh; overflow-y: auto;
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    background: #0f1a2e; border: 1px solid var(--line); border-bottom: 0;
+    border-radius: 22px 22px 0 0;
+    padding: 16px calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, .5);
+  }
+  @media (min-width: 600px) {
+    .sheet { align-items: center; }
+    .sheet-panel { border-radius: 22px; border-bottom: 1px solid var(--line); padding: 18px; }
+  }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .sheet-head b { font-size: 16px; }
+  .sheet-head .link { align-self: auto; font-size: 13px; }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+  .field select, .field input {
+    width: 100%; height: 44px; padding: 0 12px; border-radius: 12px;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, .06);
+    color: var(--text); font: inherit; font-size: 16px; outline: none;
+    -webkit-appearance: none; appearance: none;
+  }
+  .field select {
+    padding-right: 34px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 19px) 19px, calc(100% - 14px) 19px;
+    background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+  }
+  .field input::placeholder { color: #5b6b85; font-size: 13px; }
+  .field select:focus, .field input:focus { border-color: rgba(56, 189, 248, .6); background-color: rgba(56, 189, 248, .08); }
+  .sheet-hint { margin: 12px 0 0; font-size: 12px; line-height: 1.65; color: var(--muted); }
+  .sheet-hint b { color: #d7e3f4; }
+  .sheet-msg { margin: 10px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--red); }
+  .sheet-actions { margin-top: 14px; }
+  .sheet-actions .btn { width: 100%; }
+  .sheet-actions .btn.primary { flex: none; }
 </style>
 </head>
 <body>
@@ -467,15 +531,18 @@
     <div class="title-row">
       <div>
         <h1>蓝牙小车遥控器</h1>
-        <p class="sub">JDY-23 · 服务 FFE0 · 特征 FFE1</p>
+        <p class="sub" id="deviceSub">自动识别蓝牙模块 · JDY-23 / HM-10 / NUS 等</p>
       </div>
-      <span id="connBadge" class="badge off"><span class="dot"></span><span id="connText">未连接</span></span>
+      <div class="title-tools">
+        <button id="compatOpen" type="button" class="icon-btn" aria-label="蓝牙模块与手机兼容设置">兼容</button>
+        <span id="connBadge" class="badge off"><span class="dot"></span><span id="connText">未连接</span></span>
+      </div>
     </div>
     <div class="connect-row">
       <button id="connectBtn" type="button" class="btn primary">连接小车</button>
       <button id="disconnectBtn" type="button" class="btn ghost" hidden>断开连接</button>
     </div>
-    <button id="connectAllBtn" type="button" class="link">找不到 JDY-23？显示所有蓝牙设备</button>
+    <button id="connectAllBtn" type="button" class="link">找不到小车？显示所有蓝牙设备（自动识别模块）</button>
     <div class="mode-row">
       <div class="mode-switch" role="group" aria-label="操控界面版本">
         <button type="button" class="mode-btn" data-mode="classic" aria-pressed="false">经典</button>
@@ -614,25 +681,144 @@
     <div class="tip-body">
       <p><b>1. 小车同一时间只能连一个设备。</b>先把原来的蓝牙 App 从后台彻底划掉，并关掉其他手机的蓝牙。</p>
       <p><b>2. 小车断电 2 秒再上电</b>，等指示灯重新闪烁后再点「连接小车」。</p>
-      <p><b>3. iPhone 只能用 Bluefy 打开本页</b>（或给 Safari 安装 beacio 扩展）；Safari 直接打开连不上。电脑用 Chrome / Edge。</p>
-      <p><b>4. 如果系统弹配对请求，点「配对」</b>；之前配对过又连不上，到 设置 → 蓝牙 → JDY-23 → 忽略此设备，再重新连接。</p>
+      <p><b>3. iPhone 只能用 Bluefy 打开本页</b>（或给 Safari 安装 beacio 扩展）；Safari 直接打开连不上。安卓用 Chrome / Edge，电脑用 Chrome / Edge。</p>
+      <p><b>4. 如果系统弹配对请求，点「配对」</b>；之前配对过又连不上，到 设置 → 蓝牙 → 找到小车模块 → 忽略此设备，再重新连接。</p>
+      <p><b>5. 蓝牙模块不是 JDY-23？</b>点右上角「兼容」：自动识别支持 JDY-23 / HM-10 / HC-08（FFE0·FFE1）、HM-10 兼容款（FFE5·FFE9）、Nordic UART、通用 FFF0、Microchip UART；其他模块可填自定义 UUID。</p>
       <p>还是连不上？点上面「复制诊断」，把内容发给助手。</p>
     </div>
   </details>
 
   <footer class="foot">
     键盘：<b>W A S D</b> / 方向键按住行驶 · <b>X</b> 或空格急停 · <b>1–9</b> 速度 · <b>+ −</b> 调速 · <b>L</b> 循迹模式<br>
-    网页通过 Web 蓝牙直连 JDY-23，无需再输入指令。
-    <span id="unsupported" class="warn-text" hidden>此浏览器不支持 Web 蓝牙。iPhone 请用 Bluefy 打开，或给 Safari 安装 beacio 扩展；安卓请用 Chrome。</span>
+    网页通过 Web 蓝牙直连小车模块（JDY-23 / HM-10 / HC-08 / Nordic UART 等自动识别），无需再输入指令。
+    <span id="unsupported" class="warn-text" hidden>此浏览器不支持 Web 蓝牙。iPhone 请用 Bluefy 打开，或给 Safari 安装 beacio 扩展；安卓请用 Chrome / Edge，电脑用 Chrome / Edge。</span>
   </footer>
 </main>
+
+<div id="compatSheet" class="sheet" hidden>
+  <div class="sheet-backdrop" id="compatBackdrop"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="compatTitle">
+    <div class="sheet-head">
+      <b id="compatTitle">蓝牙模块 / 手机兼容</b>
+      <button id="compatClose" type="button" class="link">关闭</button>
+    </div>
+    <label class="field">
+      <span>蓝牙模块</span>
+      <select id="profileSel">
+        <option value="auto">自动识别（推荐）</option>
+        <option value="ffe0">JDY-23 / HM-10 / HC-08（FFE0 / FFE1）</option>
+        <option value="ffe5">HM-10 兼容款（FFE5 / FFE9）</option>
+        <option value="nus">Nordic UART（NUS）</option>
+        <option value="fff0">通用 FFF0 串口透传</option>
+        <option value="microchip">Microchip / RN487x UART</option>
+        <option value="custom">自定义 UUID…</option>
+      </select>
+    </label>
+    <div id="customFields" hidden>
+      <label class="field">
+        <span>服务 UUID（Service）</span>
+        <input id="customService" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="例如 0000ffe0-0000-1000-8000-00805f9b34fb">
+      </label>
+      <label class="field">
+        <span>写入特征 UUID（Write）</span>
+        <input id="customWrite" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="例如 0000ffe1-0000-1000-8000-00805f9b34fb">
+      </label>
+      <label class="field">
+        <span>通知特征 UUID（Notify，可留空）</span>
+        <input id="customNotify" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="可留空，仅控制时不需要">
+      </label>
+    </div>
+    <label class="field">
+      <span>指令结尾</span>
+      <select id="endingSel">
+        <option value="">不加（默认，推荐）</option>
+        <option value="crlf">回车 + 换行（\r\n）</option>
+        <option value="lf">换行（\n）</option>
+      </select>
+    </label>
+    <p class="sheet-hint">
+      <b>自动识别</b>会依次尝试 JDY-23 / HM-10 / HC-08（FFE0·FFE1）、HM-10 兼容款（FFE5·FFE9）、Nordic UART（6E400001…）、通用 FFF0、Microchip UART。模块不在列表里时选<b>自定义 UUID</b>，按模块资料填写；16 位短 UUID 可直接写 <b>ffe0</b> 这种形式。保存后重新连接生效。<br>
+      <b>手机：</b>安卓 Chrome / Edge、iPhone 用 Bluefy（或 Safari + beacio）支持 Web 蓝牙；系统蓝牙里的旧配对先忽略，再回这里连接。iPhone 17.4 以下没有网页震动，iOS 17.4+ 通过原生开关提供轻触反馈（需真机支持）。
+    </p>
+    <p id="compatMsg" class="sheet-msg" hidden></p>
+    <div class="sheet-actions">
+      <button id="compatSave" type="button" class="btn primary">保存并应用</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (() => {
   'use strict';
 
+  const BASE_UUID_SUFFIX = '-0000-1000-8000-00805f9b34fb';
   const SERVICE = '0000ffe0-0000-1000-8000-00805f9b34fb';
   const CHARACTERISTIC = '0000ffe1-0000-1000-8000-00805f9b34fb';
+  // 常见 BLE 串口透传模块：服务 / 写入特征 / 通知特征（按优先级）
+  const PROFILES = {
+    ffe0: {
+      label: 'JDY-23 / HM-10 / HC-08',
+      services: ['0000ffe0-0000-1000-8000-00805f9b34fb'],
+      write: ['0000ffe1-0000-1000-8000-00805f9b34fb', '0000ffe2-0000-1000-8000-00805f9b34fb'],
+      notify: ['0000ffe1-0000-1000-8000-00805f9b34fb', '0000ffe2-0000-1000-8000-00805f9b34fb'],
+    },
+    ffe5: {
+      label: 'HM-10 兼容款（FFE5 / FFE9）',
+      services: ['0000ffe5-0000-1000-8000-00805f9b34fb'],
+      write: ['0000ffe9-0000-1000-8000-00805f9b34fb'],
+      notify: ['0000ffe4-0000-1000-8000-00805f9b34fb', '0000ffe9-0000-1000-8000-00805f9b34fb'],
+    },
+    nus: {
+      label: 'Nordic UART（NUS）',
+      services: ['6e400001-b5a3-f393-e0a9-e50e24dcca9e'],
+      write: ['6e400002-b5a3-f393-e0a9-e50e24dcca9e'],
+      notify: ['6e400003-b5a3-f393-e0a9-e50e24dcca9e'],
+    },
+    fff0: {
+      label: '通用 FFF0 串口透传',
+      services: ['0000fff0-0000-1000-8000-00805f9b34fb'],
+      write: ['0000fff1-0000-1000-8000-00805f9b34fb', '0000fff2-0000-1000-8000-00805f9b34fb'],
+      notify: ['0000fff1-0000-1000-8000-00805f9b34fb', '0000fff2-0000-1000-8000-00805f9b34fb'],
+    },
+    microchip: {
+      label: 'Microchip / RN487x UART',
+      services: ['49535343-fe7d-4ae5-8fa9-9fafd205e455'],
+      write: ['49535343-8841-43f4-a8d4-ecbe34729bb3'],
+      notify: ['49535343-1e4d-4bd9-ba61-23c647249616'],
+    },
+  };
+  const PROFILE_ORDER = ['ffe0', 'ffe5', 'nus', 'fff0', 'microchip'];
+  const COMPAT_KEY = 'carRemote.compat.v1';
+
+  /* ---------------- 兼容配置（模块 / 指令结尾） ---------------- */
+  function normUuid(raw) {
+    const s = String(raw == null ? '' : raw).trim().toLowerCase();
+    if (!s) return '';
+    if (/^[0-9a-f]{4}$/.test(s)) return '0000' + s + BASE_UUID_SUFFIX;
+    if (/^[0-9a-f]{8}$/.test(s)) return s + BASE_UUID_SUFFIX;
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s)) return s;
+    return '';
+  }
+  function loadCompat() {
+    const out = { profile: 'auto', service: '', write: '', notify: '', ending: '' };
+    try {
+      const raw = localStorage.getItem(COMPAT_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved && typeof saved === 'object') {
+          if (saved.profile === 'auto' || saved.profile === 'custom' || PROFILES[saved.profile]) out.profile = saved.profile;
+          out.service = normUuid(saved.service);
+          out.write = normUuid(saved.write);
+          out.notify = normUuid(saved.notify);
+          if (saved.ending === '\r\n' || saved.ending === '\n') out.ending = saved.ending;
+        }
+      }
+    } catch (_) {}
+    if (out.profile === 'custom' && (!out.service || !out.write)) out.profile = 'auto';
+    return out;
+  }
+  let compat = loadCompat();
+
   const params = new URLSearchParams(location.search);
   const MOCK = params.has('mock');
   const FORCE_HAPTIC_OVERLAY = params.has('hapticdebug');
@@ -679,11 +865,26 @@
     gyroStartLabel: $('gyroStartLabel'),
     gyroCalBtn: $('gyroCalBtn'),
     gyroStatus: $('gyroStatus'),
+    deviceSub: $('deviceSub'),
+    compatOpen: $('compatOpen'),
+    compatSheet: $('compatSheet'),
+    compatBackdrop: $('compatBackdrop'),
+    compatClose: $('compatClose'),
+    profileSel: $('profileSel'),
+    customFields: $('customFields'),
+    customService: $('customService'),
+    customWrite: $('customWrite'),
+    customNotify: $('customNotify'),
+    endingSel: $('endingSel'),
+    compatMsg: $('compatMsg'),
+    compatSave: $('compatSave'),
   };
 
   const state = {
     device: null,
     characteristic: null,
+    notifyCharacteristic: null,
+    uartInfo: null,
     connected: false,
     connecting: false,
     tracking: false,
@@ -713,7 +914,38 @@
   }
 
   /* ---------------- 界面状态 ---------------- */
+  const uuidOf = (x) => String((x && x.uuid) || x || '').toLowerCase();
+  function shortUuid(uuid) {
+    const s = uuidOf(uuid);
+    const m = /^0000([0-9a-f]{4})-0000-1000-8000-00805f9b34fb$/.exec(s);
+    if (m) return m[1].toUpperCase();
+    if (!s) return '—';
+    const parts = s.split('-');
+    return (parts.length >= 2 ? (parts[0] + '-' + parts[1]) : s).toUpperCase();
+  }
+  function knownServices() {
+    const out = [];
+    PROFILE_ORDER.forEach((id) => {
+      PROFILES[id].services.forEach((u) => { if (out.indexOf(u) < 0) out.push(u); });
+    });
+    if (compat.service && out.indexOf(compat.service) < 0) out.push(compat.service);
+    return out;
+  }
+  function renderDeviceSub() {
+    if (!el.deviceSub) return;
+    if (state.uartInfo) {
+      const name = (state.device && state.device.name) ? String(state.device.name) : '蓝牙设备';
+      el.deviceSub.textContent = name + ' · 服务 ' + shortUuid(state.uartInfo.serviceUuid) + ' · 写入 ' + shortUuid(state.uartInfo.writeUuid);
+    } else if (compat.profile === 'custom') {
+      el.deviceSub.textContent = '自定义蓝牙模块 · 服务 ' + shortUuid(compat.service) + ' · 写入 ' + shortUuid(compat.write);
+    } else if (compat.profile === 'auto') {
+      el.deviceSub.textContent = '自动识别蓝牙模块 · JDY-23 / HM-10 / NUS 等';
+    } else {
+      el.deviceSub.textContent = '蓝牙模块：' + PROFILES[compat.profile].label;
+    }
+  }
   function setStatus(kind, text) {
+    renderDeviceSub();
     el.badge.className = 'badge ' + kind;
     el.connText.textContent = text;
     document.body.classList.toggle('connected', state.connected);
@@ -732,7 +964,7 @@
   async function rawSend(cmd) {
     const ch = state.characteristic;
     if (!state.connected || !ch) throw new Error('未连接');
-    const data = new TextEncoder().encode(cmd);
+    const data = new TextEncoder().encode(cmd + (compat.ending || ''));
     let lastErr = null;
     if (ch.properties.writeWithoutResponse && typeof ch.writeValueWithoutResponse === 'function') {
       try { return await ch.writeValueWithoutResponse(data); } catch (err) { lastErr = err; }
@@ -743,7 +975,7 @@
     if (typeof ch.writeValue === 'function') {
       try { return await ch.writeValue(data); } catch (err) { lastErr = err; }
     }
-    throw lastErr || new Error('该设备的 FFE1 特征不支持写入');
+    throw lastErr || new Error('当前蓝牙特征不支持写入（可在右上角「兼容」里选择正确的模块）');
   }
 
   function send(cmd) {
@@ -1030,6 +1262,8 @@
     state.connected = false;
     state.connecting = false;
     state.characteristic = null;
+    state.notifyCharacteristic = null;
+    state.uartInfo = null;
     clearInputs();
     state.tracking = false;
     renderTracking();
@@ -1055,11 +1289,145 @@
     })().catch(() => {}).finally(() => { reconnectTask = null; });
   }
 
+  /* ---------- GATT 服务发现：自动识别常见串口透传模块 ---------- */
+  function hasWrite(c) { return !!(c && c.properties && (c.properties.write || c.properties.writeWithoutResponse)); }
+  function hasNotify(c) { return !!(c && c.properties && (c.properties.notify || c.properties.indicate)); }
+
+  function pickWriteChar(chars, preferred) {
+    const writable = (chars || []).filter(hasWrite);
+    for (let i = 0; i < (preferred || []).length; i++) {
+      const want = uuidOf(preferred[i]);
+      const hit = writable.find((c) => uuidOf(c) === want);
+      if (hit) return hit;
+    }
+    return writable[0] || null;
+  }
+
+  function pickNotifyChar(chars, writeChar, preferred) {
+    const notifyable = (chars || []).filter(hasNotify);
+    if (writeChar && notifyable.indexOf(writeChar) >= 0) return writeChar;
+    for (let i = 0; i < (preferred || []).length; i++) {
+      const want = uuidOf(preferred[i]);
+      const hit = notifyable.find((c) => uuidOf(c) === want);
+      if (hit) return hit;
+    }
+    return notifyable[0] || null;
+  }
+
+  function findUart(entries, onlyProfile) {
+    const list = onlyProfile
+      ? [onlyProfile]
+      : PROFILE_ORDER.map((id) => ({
+        id, label: PROFILES[id].label, services: PROFILES[id].services,
+        write: PROFILES[id].write, notify: PROFILES[id].notify,
+      }));
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      for (let j = 0; j < p.services.length; j++) {
+        const svcUuid = uuidOf(p.services[j]);
+        const entry = entries.find((e) => e.uuid === svcUuid);
+        if (!entry) continue;
+        const writeChar = pickWriteChar(entry.chars, p.write);
+        if (!writeChar) continue;
+        return {
+          serviceUuid: entry.uuid,
+          writeChar,
+          notifyChar: pickNotifyChar(entry.chars, writeChar, p.notify),
+          profileId: p.id,
+          moduleLabel: p.label,
+        };
+      }
+    }
+    return null;
+  }
+
+  function findGenericUart(entries) {
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i];
+      const writeChar = pickWriteChar(entry.chars, []);
+      if (!writeChar) continue;
+      return {
+        serviceUuid: entry.uuid,
+        writeChar,
+        notifyChar: pickNotifyChar(entry.chars, writeChar, []),
+        profileId: 'generic',
+        moduleLabel: '通用可写服务',
+      };
+    }
+    return null;
+  }
+
+  async function getAccessibleServices(device) {
+    let lastErr = null;
+    for (let i = 0; i < 3; i++) {
+      try {
+        const all = await device.gatt.getPrimaryServices();
+        if (all && all.length) return all;
+      } catch (err) { lastErr = err; }
+      await sleep(250);
+    }
+    // 某些旧版实现只允许逐个请求已知服务
+    const out = [];
+    const known = knownServices();
+    for (let i = 0; i < known.length; i++) {
+      try {
+        const svc = await device.gatt.getPrimaryService(known[i]);
+        if (svc) out.push(svc);
+      } catch (_) {}
+    }
+    if (out.length) return out;
+    throw lastErr || new Error('没有发现可用的 GATT 服务：请先在系统蓝牙里忽略旧配对，给小车重新上电再试');
+  }
+
+  async function discoverUart(device) {
+    const services = await getAccessibleServices(device);
+    addLog('设备服务：' + services.map((s) => shortUuid(s.uuid)).join('、'), 'info');
+    const entries = [];
+    for (let i = 0; i < services.length; i++) {
+      let chars = [];
+      try { chars = await services[i].getCharacteristics(); } catch (_) { continue; }
+      if (chars && chars.length) entries.push({ uuid: uuidOf(services[i]), service: services[i], chars });
+    }
+    if (!entries.length) throw new Error('设备服务不可读：请重新选择设备，或先在系统蓝牙里忽略旧配对');
+
+    let found = null;
+    let preferredFailed = false;
+    if (compat.profile === 'custom') {
+      found = findUart(entries, {
+        id: 'custom',
+        label: '自定义模块（' + shortUuid(compat.service) + '）',
+        services: [compat.service],
+        write: [compat.write],
+        notify: compat.notify ? [compat.notify] : [],
+      });
+      if (!found) preferredFailed = true;
+    } else if (compat.profile !== 'auto') {
+      found = findUart(entries, {
+        id: compat.profile, label: PROFILES[compat.profile].label,
+        services: PROFILES[compat.profile].services,
+        write: PROFILES[compat.profile].write,
+        notify: PROFILES[compat.profile].notify,
+      });
+      if (!found) preferredFailed = true;
+    }
+    if (!found) found = findUart(entries, null);
+    if (!found) found = findGenericUart(entries);
+    if (!found) {
+      const seen = entries.map((e) => shortUuid(e.uuid)).join('、')
+        || services.map((s) => shortUuid(s.uuid)).join('、') || '无';
+      throw new Error('没有找到可写特征（已发现服务：' + seen + '）：请在「兼容」里选择模块或填写自定义 UUID');
+    }
+    if (preferredFailed) addLog('所选模块未匹配，已自动改用 ' + found.moduleLabel, 'warn');
+    return found;
+  }
+
   async function connectDevice(device, isReconnect) {
     state.device = device;
     state.connecting = true;
     state.connected = false;
     state.characteristic = null;
+    state.notifyCharacteristic = null;
+    state.uartInfo = null;
     bindDisconnect(device);
     setStatus('connecting', isReconnect ? '正在重连…' : '正在连接…');
 
@@ -1078,45 +1446,42 @@
       }
       if (lastErr) throw lastErr;
 
-      let service = null;
-      for (let i = 0; i < 3; i++) {
-        try { service = await device.gatt.getPrimaryService(SERVICE); break; }
-        catch (err) { lastErr = err; await sleep(300); }
-      }
-      if (!service) {
-        try {
-          const all = await device.gatt.getPrimaryServices();
-          if (all.length) addLog('设备上的服务：' + all.map((s) => s.uuid).join('、'), 'info');
-        } catch (_) {}
-        throw lastErr || new Error('没有找到 FFE0 服务');
-      }
+      const found = await discoverUart(device);
+      const writeChar = found.writeChar;
+      const notifyChar = found.notifyChar;
 
-      let chars = [];
-      try { chars = await service.getCharacteristics(); } catch (err) { lastErr = err; }
-      const characteristic = chars.find((c) => c.uuid.toLowerCase() === CHARACTERISTIC)
-        || chars.find((c) => c.properties.write || c.properties.writeWithoutResponse);
-      if (!characteristic) throw lastErr || new Error('没有找到可写的 FFE1 特征');
-
-      if (characteristic.properties.notify || characteristic.properties.indicate) {
+      if (notifyChar) {
         try {
-          characteristic.removeEventListener('characteristicvaluechanged', onNotify);
-          await characteristic.startNotifications();
-          characteristic.addEventListener('characteristicvaluechanged', onNotify);
+          notifyChar.removeEventListener('characteristicvaluechanged', onNotify);
+          await notifyChar.startNotifications();
+          notifyChar.addEventListener('characteristicvaluechanged', onNotify);
+          state.notifyCharacteristic = notifyChar;
         } catch (err) {
           addLog('通知订阅失败（不影响控制）：' + errText(err), 'warn');
         }
       }
 
       if (manualDisconnect) throw new Error('已断开');
-      state.characteristic = characteristic;
+      state.uartInfo = {
+        serviceUuid: found.serviceUuid,
+        writeUuid: uuidOf(writeChar),
+        notifyUuid: notifyChar ? uuidOf(notifyChar) : '',
+        profileId: found.profileId,
+      };
+      state.characteristic = writeChar;
       state.connected = true;
       state.connecting = false;
       setStatus('on', '已连接');
-      addLog((isReconnect ? '已重新连接 ' : '已连接 ') + (device.name || 'JDY-23'), 'ok');
+      addLog((isReconnect ? '已重新连接 ' : '已连接 ') + (device.name || '蓝牙设备'), 'ok');
+      addLog('模块：' + found.moduleLabel + ' · 服务 ' + shortUuid(found.serviceUuid)
+        + ' · 写入 ' + shortUuid(writeChar.uuid)
+        + (notifyChar ? ' · 通知 ' + shortUuid(notifyChar.uuid) : ''), 'info');
     } catch (err) {
       state.connecting = false;
       state.connected = false;
       state.characteristic = null;
+      state.notifyCharacteristic = null;
+      state.uartInfo = null;
       setStatus('off', '未连接');
       addLog('连接失败：' + errText(err), 'err');
       try { if (device.gatt && device.gatt.connected) device.gatt.disconnect(); } catch (_) {}
@@ -1150,10 +1515,14 @@
       return;
     }
 
+    // 过滤器/可选服务都要覆盖所有已支持的模块；用户手动选的模块追加进去
+    const services = knownServices();
+    if (compat.service && services.indexOf(compat.service) < 0) services.push(compat.service);
+    const filters = ['JDY', 'HM', 'HC', 'BT0', 'NUS'].map((namePrefix) => ({ namePrefix }));
+    filters.push({ services });
     const options = allDevices
-      ? { acceptAllDevices: true, optionalServices: [SERVICE] }
-      : { filters: [{ namePrefix: 'JDY' }, { services: [SERVICE] }], optionalServices: [SERVICE] };
-
+      ? { acceptAllDevices: true, optionalServices: services }
+      : { filters, optionalServices: services };
     state.connecting = true;
     setStatus('connecting', '正在选择设备…');
     let device;
@@ -1180,6 +1549,8 @@
     state.connected = false;
     state.connecting = false;
     state.characteristic = null;
+    state.notifyCharacteristic = null;
+    state.uartInfo = null;
     clearInputs();
     state.tracking = false;
     renderTracking();
@@ -1196,6 +1567,8 @@
       'bluetooth: ' + !!navigator.bluetooth,
       'device: ' + (state.device ? ((state.device.name || '') + (state.device.id ? ' ' + state.device.id : '')) : '无'),
       'connected: ' + state.connected,
+      'compat: ' + compat.profile + ' service=' + (compat.service || '-') + ' write=' + (compat.write || '-') + ' ending=' + JSON.stringify(compat.ending || ''),
+      'uart: ' + (state.uartInfo ? [state.uartInfo.serviceUuid, state.uartInfo.writeUuid, state.uartInfo.notifyUuid, state.uartInfo.profileId].join(' / ') : '无'),
       '',
       lines || '（暂无日志）',
     ].join('\n');
@@ -1220,11 +1593,76 @@
     else window.prompt('复制下面的诊断信息发给助手：', info);
   }
 
+  /* ---------------- 蓝牙模块兼容设置 ---------------- */
+  function openCompat() {
+    el.profileSel.value = compat.profile;
+    el.customService.value = compat.service || '';
+    el.customWrite.value = compat.write || '';
+    el.customNotify.value = compat.notify || '';
+    el.endingSel.value = compat.ending || '';
+    el.compatMsg.textContent = '';
+    el.compatMsg.className = 'sheet-msg';
+    el.compatMsg.hidden = true;
+    el.customFields.hidden = compat.profile !== 'custom';
+    el.compatSheet.hidden = false;
+    el.compatSheet.classList.add('open');
+    el.compatSheet.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('sheet-open');
+  }
+  function closeCompat() {
+    el.compatSheet.classList.remove('open');
+    el.compatSheet.setAttribute('aria-hidden', 'true');
+    el.compatSheet.hidden = true;
+    document.body.classList.remove('sheet-open');
+  }
+  function saveCompat() {
+    const profile = el.profileSel.value;
+    const ending = el.endingSel.value;
+    function msg(text, kind) {
+      el.compatMsg.textContent = text;
+      el.compatMsg.className = 'sheet-msg' + (kind ? ' ' + kind : '');
+      el.compatMsg.hidden = false;
+    }
+    let customService = '';
+    let customWrite = '';
+    let customNotify = '';
+    if (profile === 'custom') {
+      customService = normUuid(el.customService.value);
+      customWrite = normUuid(el.customWrite.value);
+      customNotify = el.customNotify.value.trim() ? normUuid(el.customNotify.value) : '';
+      if (!customService || !customWrite) {
+        msg('请填写正确的服务 UUID 和写入特征 UUID（支持 16 位、32 位或完整 128 位）', 'err');
+        return;
+      }
+      if (el.customNotify.value.trim() && !customNotify) {
+        msg('通知特征 UUID 格式不正确；不需要通知可以留空', 'err');
+        return;
+      }
+    }
+    compat = { profile, service: customService, write: customWrite, notify: customNotify, ending };
+    try { localStorage.setItem(COMPAT_KEY, JSON.stringify(compat)); } catch (_) {}
+    closeCompat();
+    addLog('蓝牙模块设置已保存：' + (profile === 'custom' ? '自定义模块' : profile === 'auto' ? '自动识别' : PROFILES[profile].label), 'ok');
+    if (state.connected) addLog('设置已保存：重新连接后生效（当前连接仍使用原特征）', 'warn');
+    else if (state.device) addLog('设置已保存：点「连接小车」会按新设置重新识别模块', 'info');
+    renderDeviceSub();
+  }
+
   bindPress(el.connectBtn, () => connect(false, false));
   bindPress(el.connectAllBtn, () => connect(true, true));
   bindPress(el.disconnectBtn, disconnect);
   bindPress(el.copyLog, copyDiagnostics);
   bindPress(el.clearLog, () => { el.log.textContent = ''; });
+  bindPress(el.compatOpen, openCompat);
+  bindPress(el.compatClose, closeCompat);
+  bindPress(el.compatBackdrop, closeCompat);
+  bindPress(el.compatSave, saveCompat);
+  el.profileSel.addEventListener('change', () => {
+    el.customFields.hidden = el.profileSel.value !== 'custom';
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && el.compatSheet.classList.contains('open')) closeCompat();
+  });
 
   /* 失焦 / 切后台时自动停车，避免按键没松开 */
   window.addEventListener('blur', onFocusLost);
@@ -1237,21 +1675,55 @@
   function mockConnect() {
     if (state.connected) return;
     window.__mockLog = [];
-    const mockChar = {
-      properties: { write: true, writeWithoutResponse: true, notify: true },
-      writeValueWithoutResponse: async (data) => {
-        (window.__mockLog = window.__mockLog || []).push(new TextDecoder().decode(data));
+    const id = params.get('mock');
+    let profileId = 'ffe0';
+    if (id === 'custom' || (id && PROFILES[id])) profileId = id;
+    const def = profileId === 'custom'
+      ? {
+        label: '自定义模块（演示）',
+        services: [compat.service || 'fff0'],
+        write: [compat.write || 'fff1'],
+        notify: compat.notify ? [compat.notify] : [],
+      }
+      : PROFILES[profileId];
+    const logWrite = (data) => { (window.__mockLog = window.__mockLog || []).push(new TextDecoder().decode(data)); };
+    function makeChar(uuid, props) {
+      return {
+        uuid,
+        properties: props,
+        writeValueWithoutResponse: async (data) => { logWrite(data); },
+        writeValueWithResponse: async (data) => { logWrite(data); },
+        startNotifications: async () => {},
+        addEventListener() {}, removeEventListener() {},
+      };
+    }
+    const services = def.services.map((svcUuid) => {
+      const chars = [];
+      (def.write || []).forEach((u) => chars.push(makeChar(u, {
+        write: true, writeWithoutResponse: true, notify: (def.notify || []).indexOf(u) >= 0,
+      })));
+      (def.notify || []).forEach((u) => {
+        if (!chars.some((c) => c.uuid === u)) chars.push(makeChar(u, { notify: true }));
+      });
+      return { uuid: svcUuid, getCharacteristics: async () => chars };
+    });
+    const device = {
+      name: '蓝牙模块（演示 ' + profileId + '）',
+      addEventListener() {}, removeEventListener() {},
+      gatt: {
+        connected: false,
+        connect: async () => { device.gatt.connected = true; },
+        disconnect: () => { device.gatt.connected = false; },
+        getPrimaryServices: async () => services,
+        getPrimaryService: async (uuid) => {
+          const hit = services.find((s) => normUuid(s.uuid) === normUuid(uuid));
+          if (!hit) throw new Error('未找到服务 ' + uuid);
+          return hit;
+        },
       },
-      writeValueWithResponse: async (data) => {
-        (window.__mockLog = window.__mockLog || []).push(new TextDecoder().decode(data));
-      },
-      addEventListener() {}, removeEventListener() {}, startNotifications: async () => {},
     };
-    state.device = { name: 'JDY-23（演示）', gatt: { connected: true, disconnect() {} } };
-    state.characteristic = mockChar;
-    state.connected = true;
-    setStatus('on', '已连接');
-    addLog('演示模式：已连接 JDY-23', 'ok');
+    addLog('演示模式：模拟 ' + def.label + '（?mock=' + profileId + '）', 'info');
+    connectDevice(device, false).catch(() => {});
   }
 
   /* ---------------- 触感反馈 ---------------- */
