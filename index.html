@@ -212,6 +212,187 @@
     .dpad { grid-auto-rows: 72px; }
     .log { height: 84px; }
   }
+
+  /* ---------- 触感覆盖层 ---------- */
+  .haptic-trigger { z-index: 5; -webkit-user-select: none; user-select: none; }
+  body { -webkit-touch-callout: none; }
+
+  /* ---------- 版本切换 ---------- */
+  .mode-row { display: flex; align-items: center; gap: 10px; }
+  .mode-switch {
+    flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px;
+    padding: 3px; border-radius: 14px; border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .035);
+  }
+  .mode-btn {
+    position: relative; appearance: none; border: none; background: transparent; color: var(--muted);
+    font: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: .5px;
+    height: 34px; border-radius: 11px; cursor: pointer;
+    transition: background .15s, color .15s, transform .08s; -webkit-tap-highlight-color: transparent;
+  }
+  .mode-btn:hover { color: var(--text); }
+  .mode-btn.on {
+    background: linear-gradient(180deg, rgba(56, 189, 248, .92), rgba(14, 165, 233, .78));
+    color: #04212e; box-shadow: 0 4px 14px rgba(56, 189, 248, .28);
+  }
+  .mode-btn:active { transform: scale(.97); }
+  #logToggle { position: relative; flex: none; }
+
+  /* ---------- 滑杆版 ---------- */
+  #sliderCard, #joystickCard { display: none; }
+  body.mode-slider #classicCard, body.mode-joystick #classicCard { display: none; }
+  body.mode-slider #sliderCard { display: block; }
+  body.mode-joystick #joystickCard { display: block; }
+  .slider-layout { display: flex; gap: 18px; align-items: center; justify-content: center; padding: 6px 2px 2px; }
+  .fader-zone { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .fader-right { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; }
+  .fader { position: relative; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .fader.dragging { cursor: grabbing; }
+  .fader.vertical { width: 118px; height: 266px; flex: none; }
+  .fader.horizontal { width: 100%; height: 118px; min-width: 170px; }
+  .fader-rail {
+    position: absolute; border-radius: 999px; pointer-events: none;
+    background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .09);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, .45);
+  }
+  .fader.vertical .fader-rail { left: 50%; top: 16px; bottom: 16px; width: 12px; margin-left: -6px; }
+  .fader.horizontal .fader-rail { top: 50%; left: 16px; right: 16px; height: 12px; margin-top: -6px; }
+  .fader-fill {
+    position: absolute; border-radius: 999px; pointer-events: none;
+    background: linear-gradient(180deg, #6ee7b7, #38bdf8);
+    box-shadow: 0 0 14px rgba(56, 189, 248, .45);
+  }
+  .fader.vertical .fader-fill { left: 50%; top: 50%; width: 12px; height: 0; margin-left: -6px; }
+  .fader.horizontal .fader-fill {
+    top: 50%; left: 50%; height: 12px; width: 0; margin-top: -6px;
+    background: linear-gradient(90deg, #fbbf24, #38bdf8);
+  }
+  .fader-mid { position: absolute; background: rgba(255, 255, 255, .3); border-radius: 999px; pointer-events: none; }
+  .fader.vertical .fader-mid { left: 50%; top: 50%; width: 26px; height: 2px; margin: -1px 0 0 -13px; }
+  .fader.horizontal .fader-mid { left: 50%; top: 50%; width: 2px; height: 26px; margin: -13px 0 0 -1px; }
+  .fader-knob {
+    position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 34% 28%, #e0f2fe, #7dd3fc 32%, #0ea5e9 70%, #075985);
+    border: 1px solid rgba(186, 230, 253, .85);
+    box-shadow: 0 0 26px rgba(56, 189, 248, .55), 0 10px 22px rgba(0, 0, 0, .45), inset 0 2px 4px rgba(255, 255, 255, .5);
+    transition: transform .22s cubic-bezier(.22, 1.2, .36, 1), box-shadow .15s;
+    pointer-events: none;
+  }
+  .fader.dragging .fader-knob {
+    transition: none;
+    box-shadow: 0 0 36px rgba(56, 189, 248, .9), 0 10px 22px rgba(0, 0, 0, .45), inset 0 2px 4px rgba(255, 255, 255, .55);
+  }
+  .fader-knob::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 1px solid rgba(4, 33, 46, .35); }
+  .fader-caption { display: flex; justify-content: space-between; width: 100%; font-size: 11.5px; color: var(--muted); padding: 0 4px; }
+  .fader-zone .fader-caption { width: 118px; }
+  .fader-tip { margin: 2px 0 0; font-size: 12px; color: var(--muted); line-height: 1.65; text-align: center; }
+
+  /* ---------- 摇杆版 ---------- */
+  .stick-wrap { display: flex; flex-direction: column; align-items: center; padding: 4px 0 2px; }
+  .stick {
+    position: relative; width: min(72vw, 288px); aspect-ratio: 1; border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(56, 189, 248, .16), transparent 62%),
+      radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .05), rgba(255, 255, 255, .012) 72%);
+    border: 1px solid rgba(56, 189, 248, .25);
+    box-shadow: inset 0 0 44px rgba(2, 8, 23, .85), 0 18px 40px rgba(0, 0, 0, .35);
+    touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+  }
+  .stick::before, .stick::after { content: ""; position: absolute; background: rgba(255, 255, 255, .06); pointer-events: none; }
+  .stick::before { left: 12%; right: 12%; top: 50%; height: 1px; }
+  .stick::after { top: 12%; bottom: 12%; left: 50%; width: 1px; }
+  .stick.active { cursor: grabbing; }
+  .stick-hint { position: absolute; font-size: 13px; color: rgba(191, 230, 255, .5); pointer-events: none; }
+  .stick-hint.n { top: 12px; left: 50%; transform: translateX(-50%); }
+  .stick-hint.s { bottom: 12px; left: 50%; transform: translateX(-50%); }
+  .stick-hint.w { left: 14px; top: 50%; transform: translateY(-50%); }
+  .stick-hint.e { right: 14px; top: 50%; transform: translateY(-50%); }
+  .stick-knob {
+    position: absolute; left: 50%; top: 50%; width: 98px; height: 98px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 35% 28%, #e0f2fe, #7dd3fc 30%, #0ea5e9 68%, #075985);
+    border: 1px solid rgba(186, 230, 253, .85);
+    box-shadow: 0 0 34px rgba(56, 189, 248, .55), 0 12px 26px rgba(0, 0, 0, .5), inset 0 2px 5px rgba(255, 255, 255, .55);
+    transition: transform .2s cubic-bezier(.22, 1.2, .36, 1);
+    pointer-events: none;
+  }
+  .stick.active .stick-knob {
+    transition: none;
+    box-shadow: 0 0 44px rgba(56, 189, 248, .9), 0 12px 26px rgba(0, 0, 0, .5), inset 0 2px 5px rgba(255, 255, 255, .55);
+  }
+  .stick-knob::after {
+    content: ""; position: absolute; inset: 18px; border-radius: 50%;
+    border: 1px solid rgba(4, 33, 46, .3);
+    background: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, .25), transparent 60%);
+  }
+  .stick-readout { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+  .stick-readout b { color: var(--accent); font-size: 14px; }
+
+  /* ---------- 横屏版 ---------- */
+  .rotate-tip { display: none; }
+  body.mode-landscape .rotate-tip { display: block; margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--amber); }
+  @media (orientation: landscape) { body.mode-landscape .rotate-tip { display: none; } }
+  @media (orientation: landscape) {
+  body.mode-landscape .app {
+    max-width: 920px; height: 100dvh;
+    display: grid; align-content: stretch;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 232px);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "top top" "control speed" "control track";
+    gap: 10px; padding: 10px 14px;
+  }
+  body.mode-landscape .top { grid-area: top; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  body.mode-landscape .title-row { flex: 1 1 150px; align-items: center; }
+  body.mode-landscape .sub { display: none; }
+  body.mode-landscape h1 { font-size: 16px; }
+  body.mode-landscape .connect-row { flex: 0 0 auto; }
+  body.mode-landscape .connect-row .btn { height: 38px; padding: 0 14px; font-size: 14px; }
+  body.mode-landscape #connectAllBtn { display: none; }
+  body.mode-landscape .mode-row { flex: 0 1 auto; order: 3; }
+  body.mode-landscape .mode-switch { min-width: 190px; }
+  body.mode-landscape .mode-btn { height: 30px; font-size: 12px; }
+  body.mode-landscape .card { padding: 12px; border-radius: 18px; }
+  body.mode-landscape #classicCard { grid-area: control; display: flex; flex-direction: column; min-height: 0; padding: 10px; }
+  body.mode-landscape .dpad {
+    flex: 1; min-height: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: unset;
+    grid-template-areas: "up . left" ". stop ." "down . right";
+    gap: 10px;
+  }
+  body.mode-landscape .key { border-radius: 18px; min-height: 0; }
+  body.mode-landscape #classicCard .hint { display: none; }
+  body.mode-landscape .speed-card { grid-area: speed; align-self: start; }
+  body.mode-landscape .speed-head { font-size: 12px; }
+  body.mode-landscape .speed-head output { font-size: 20px; }
+  body.mode-landscape .speed-row { margin-top: 4px; gap: 8px; }
+  body.mode-landscape .round { width: 34px; height: 34px; font-size: 18px; }
+  body.mode-landscape .ticks { display: none; }
+  body.mode-landscape .track-card { grid-area: track; }
+  body.mode-landscape .track-card .hint { display: none; }
+  body.mode-landscape .track-btn { padding: 10px 12px; }
+  }
+
+  /* ---------- 非经典版：收起长内容，日志弹出显示 ---------- */
+  body:not(.mode-classic) .log-card,
+  body:not(.mode-classic) .tip,
+  body:not(.mode-classic) .foot { display: none; }
+  body.mode-classic #logToggle { display: none; }
+  body.show-log .log-card {
+    display: block; position: fixed; z-index: 40;
+    left: 50%; bottom: 12px; transform: translateX(-50%);
+    width: min(92vw, 430px);
+    background: rgba(11, 18, 32, .97);
+    backdrop-filter: blur(16px);
+  }
+  body.show-log .log { height: 30dvh; }
+  @media (max-height: 760px) {
+    body.mode-landscape .app { gap: 8px; padding: 8px 10px; }
+    .fader.vertical { height: 232px; }
+    .fader.horizontal { height: 104px; }
+  }
 </style>
 </head>
 <body>
@@ -229,9 +410,18 @@
       <button id="disconnectBtn" type="button" class="btn ghost" hidden>断开连接</button>
     </div>
     <button id="connectAllBtn" type="button" class="link">找不到 JDY-23？显示所有蓝牙设备</button>
+    <div class="mode-row">
+      <div class="mode-switch" role="group" aria-label="操控界面版本">
+        <button type="button" class="mode-btn" data-mode="classic" aria-pressed="false">经典</button>
+        <button type="button" class="mode-btn" data-mode="landscape" aria-pressed="false">横屏</button>
+        <button type="button" class="mode-btn" data-mode="slider" aria-pressed="false">滑杆</button>
+        <button type="button" class="mode-btn" data-mode="joystick" aria-pressed="false">摇杆</button>
+      </div>
+      <button id="logToggle" type="button" class="link" aria-pressed="false">日志</button>
+    </div>
   </header>
 
-  <section class="card">
+  <section class="card" id="classicCard">
     <div class="dpad" id="dpad">
       <button type="button" class="key up" data-move="W" aria-label="前进">
         <span class="arrow">▲</span><span>前进</span>
@@ -250,9 +440,48 @@
       </button>
     </div>
     <p class="hint">按住方向键行驶，松开自动停止</p>
+    <p class="rotate-tip">↻ 把手机横过来：左手前进/后退，右手左转/右转（现在也能操作）</p>
   </section>
 
-  <section class="card">
+  <section class="card" id="sliderCard">
+    <div class="slider-layout">
+      <div class="fader-zone">
+        <div class="fader vertical" id="throttleFader" aria-label="油门滑杆">
+          <div class="fader-rail"></div>
+          <div class="fader-mid"></div>
+          <div class="fader-fill" id="throttleFill"></div>
+          <div class="fader-knob"></div>
+        </div>
+        <div class="fader-caption"><span>前</span><span>停</span><span>后</span></div>
+      </div>
+      <div class="fader-right">
+        <div class="fader horizontal" id="steerFader" aria-label="方向滑杆">
+          <div class="fader-rail"></div>
+          <div class="fader-mid"></div>
+          <div class="fader-fill" id="steerFill"></div>
+          <div class="fader-knob"></div>
+        </div>
+        <div class="fader-caption"><span>左</span><span>中</span><span>右</span></div>
+        <p class="fader-tip">上下推油门，左右推方向<br>松手自动回中并停车</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="joystickCard">
+    <div class="stick-wrap">
+      <div class="stick" id="stick" aria-label="方向摇杆">
+        <span class="stick-hint n">▲</span>
+        <span class="stick-hint s">▼</span>
+        <span class="stick-hint w">◀</span>
+        <span class="stick-hint e">▶</span>
+        <div class="stick-knob" id="stickKnob"></div>
+      </div>
+      <p class="stick-readout">当前指令：<b id="stickReadout">停</b></p>
+    </div>
+    <p class="hint">拖动摇杆行驶，松手自动回中停车</p>
+  </section>
+
+  <section class="card speed-card">
     <div class="speed-head">
       <span>速度档位</span>
       <output id="speedVal">5</output>
@@ -312,7 +541,9 @@
 
   const SERVICE = '0000ffe0-0000-1000-8000-00805f9b34fb';
   const CHARACTERISTIC = '0000ffe1-0000-1000-8000-00805f9b34fb';
-  const MOCK = new URLSearchParams(location.search).has('mock');
+  const params = new URLSearchParams(location.search);
+  const MOCK = params.has('mock');
+  const FORCE_HAPTIC_OVERLAY = params.has('hapticdebug');
   const CONNECT_ATTEMPTS = 3;
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const errText = (err) => (err ? `${err.name ? err.name + ': ' : ''}${err.message || err}` : '未知错误');
@@ -338,6 +569,13 @@
     trackHint: $('trackHint'),
     trackState: $('trackState'),
     unsupported: $('unsupported'),
+    modeButtons: Array.from(document.querySelectorAll('.mode-btn')),
+    logToggle: $('logToggle'),
+    throttle: $('throttleFader'),
+    steer: $('steerFader'),
+    stick: $('stick'),
+    stickKnob: $('stickKnob'),
+    stickReadout: $('stickReadout'),
   };
 
   const state = {
@@ -349,6 +587,8 @@
     queue: Promise.resolve(),
     active: [],          // [{ id, cmd }] — 当前按住的输入，最后一个生效
   };
+  const extraControls = [];      // 滑杆 / 摇杆控制器（可取消、重置）
+  const pointerInputs = new Map(); // pointerId -> { id } 方向键按住映射
 
   /* ---------------- 日志 ---------------- */
   const pad2 = (n) => String(n).padStart(2, '0');
@@ -380,6 +620,8 @@
     el.disconnectBtn.hidden = !state.connected && !state.connecting;
     el.connectBtn.disabled = state.connecting;
     el.connectBtn.textContent = state.connecting ? '正在连接…' : (hasDevice ? '重新连接' : '连接小车');
+    // 设置 textContent 会把透明覆盖层冲掉，这里补回来
+    if (isIOS || FORCE_HAPTIC_OVERLAY) addIOSSwitchHaptic(el.connectBtn);
     el.connectAllBtn.hidden = state.connected || state.connecting;
   }
 
@@ -423,12 +665,14 @@
   function press(id, cmd) {
     if (!state.connected) {
       addLog('未连接：请先点「连接小车」', 'warn');
+      buzz(4);
       return false;
     }
     if (state.tracking) exitTracking(true);
     if (state.active.some((a) => a.id === id)) return true;
     state.active.push({ id, cmd });
     send(cmd);
+    buzz(9);
     refreshHighlights();
     return true;
   }
@@ -442,41 +686,98 @@
     refreshHighlights();
   }
 
-  function stopAll() {
+  // 滑杆 / 摇杆用：同一输入 id 直接切换指令，不经过「先松手 X 再按下」
+  function setCmd(id, cmd) {
+    if (cmd == null) {
+      release(id);
+      return;
+    }
+    if (!state.connected) {
+      addLog('未连接：请先点「连接小车」', 'warn');
+      buzz(4);
+      return;
+    }
+    if (state.tracking) exitTracking(true);
+    const index = state.active.findIndex((a) => a.id === id);
+    if (index >= 0) {
+      const entry = state.active[index];
+      if (entry.cmd === cmd) return;
+      state.active.splice(index, 1);
+      state.active.push({ id, cmd });
+      send(cmd);
+      refreshHighlights();
+      return;
+    }
+    state.active.push({ id, cmd });
+    send(cmd);
+    refreshHighlights();
+  }
+
+  function clearInputs() {
     state.active.length = 0;
+    pointerInputs.clear();
+    extraControls.forEach((control) => control.cancel());
+    refreshHighlights();
+  }
+
+  // 切换界面版本时用：有输入才补发 X，不打断循迹
+  function releaseInputs() {
+    if (state.active.length === 0) {
+      pointerInputs.clear();
+      extraControls.forEach((control) => control.cancel());
+      return;
+    }
+    clearInputs();
+    send('X');
+  }
+
+  function stopAll() {
+    clearInputs();
     if (state.tracking) exitTracking(true);
     send('X');
-    refreshHighlights();
+    buzz(12);
     el.stopBtn.classList.add('pressed');
     setTimeout(() => el.stopBtn.classList.remove('pressed'), 180);
   }
 
   function onFocusLost() {
-    if (!state.connected || state.active.length === 0) return;
-    state.active.length = 0;
-    refreshHighlights();
+    if (!state.connected || state.active.length === 0) {
+      pointerInputs.clear();
+      extraControls.forEach((control) => control.cancel());
+      refreshHighlights();
+      return;
+    }
+    clearInputs();
     send('X');
   }
 
-  /* ---------------- 方向按钮（触摸 / 鼠标） ---------------- */
+  /* ---------------- 方向按钮（触摸 / 鼠标 / 多点触控） ---------------- */
+  function beginPointerCommand(pointerId, id, cmd) {
+    if (pointerInputs.has(pointerId)) return;
+    if (press(id, cmd)) pointerInputs.set(pointerId, { id });
+  }
+  function endPointerCommand(pointerId) {
+    const rec = pointerInputs.get(pointerId);
+    if (!rec) return;
+    pointerInputs.delete(pointerId);
+    release(rec.id);
+  }
+
   el.moveButtons.forEach((btn) => {
     const cmd = btn.dataset.move;
-    const id = 'btn-' + cmd;
     btn.addEventListener('pointerdown', (event) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
-      event.preventDefault();
-      try { btn.setPointerCapture(event.pointerId); } catch (_) { /* 合成事件无捕获 */ }
-      press(id, cmd);
+      // 不 preventDefault、不 setPointerCapture：让 iOS 的透明 label 收到真实 click 触发震动，松手用 window 级事件兜底
+      beginPointerCommand(event.pointerId, 'ptr-' + event.pointerId + '-' + cmd, cmd);
     });
-    const up = () => release(id);
-    btn.addEventListener('pointerup', up);
-    btn.addEventListener('pointercancel', up);
-    btn.addEventListener('lostpointercapture', up);
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
   });
 
+  window.addEventListener('pointerup', (event) => endPointerCommand(event.pointerId));
+  window.addEventListener('pointercancel', (event) => endPointerCommand(event.pointerId));
+
   el.stopBtn.addEventListener('pointerdown', (event) => {
-    event.preventDefault();
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
     stopAll();
   });
   el.stopBtn.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -551,8 +852,7 @@
       addLog('未连接：请先点「连接小车」', 'warn');
       return;
     }
-    state.active.length = 0;
-    refreshHighlights();
+    clearInputs();
     state.tracking = true;
     renderTracking();
     send('L');
@@ -573,7 +873,15 @@
     else enterTracking();
   }
 
-  el.trackBtn.addEventListener('click', toggleTracking);
+  function bindPress(btn, action) {
+    btn.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      buzz(8);
+      action();
+    });
+  }
+
+  bindPress(el.trackBtn, toggleTracking);
 
   /* 速度 */
   function setSpeed(value, sendCommand) {
@@ -585,15 +893,17 @@
   }
   function stepSpeed(delta) {
     setSpeed(Number(el.speed.value) + delta, true);
+    buzz(7);
   }
   el.speed.addEventListener('input', () => {
     el.speedVal.textContent = el.speed.value;
   });
   el.speed.addEventListener('change', () => {
     send(el.speed.value);
+    buzz(6);
   });
-  el.speedUp.addEventListener('click', () => stepSpeed(1));
-  el.speedDown.addEventListener('click', () => stepSpeed(-1));
+  bindPress(el.speedUp, () => stepSpeed(1));
+  bindPress(el.speedDown, () => stepSpeed(-1));
 
   /* ---------------- 连接 / 断开 ---------------- */
   let boundDevice = null;
@@ -615,10 +925,9 @@
     state.connected = false;
     state.connecting = false;
     state.characteristic = null;
-    state.active.length = 0;
+    clearInputs();
     state.tracking = false;
     renderTracking();
-    refreshHighlights();
     setStatus('off', '未连接');
     scheduleAutoReconnect();
   }
@@ -760,17 +1069,15 @@
     const device = state.device;
     if (!device) { setStatus('off', '未连接'); return; }
     if (state.connected && state.characteristic) {
-      state.active.length = 0;
-      refreshHighlights();
+      clearInputs();
       try { await rawSend('X'); addLog('→ X', 'out'); } catch (_) {}
     }
     state.connected = false;
     state.connecting = false;
     state.characteristic = null;
-    state.active.length = 0;
+    clearInputs();
     state.tracking = false;
     renderTracking();
-    refreshHighlights();
     setStatus('off', '未连接');
     try { if (device.gatt && device.gatt.connected) device.gatt.disconnect(); } catch (_) {}
     addLog('已断开', 'info');
@@ -808,11 +1115,11 @@
     else window.prompt('复制下面的诊断信息发给助手：', info);
   }
 
-  el.connectBtn.addEventListener('click', () => connect(false, false));
-  el.connectAllBtn.addEventListener('click', () => connect(true, true));
-  el.disconnectBtn.addEventListener('click', disconnect);
-  el.copyLog.addEventListener('click', copyDiagnostics);
-  el.clearLog.addEventListener('click', () => { el.log.textContent = ''; });
+  bindPress(el.connectBtn, () => connect(false, false));
+  bindPress(el.connectAllBtn, () => connect(true, true));
+  bindPress(el.disconnectBtn, disconnect);
+  bindPress(el.copyLog, copyDiagnostics);
+  bindPress(el.clearLog, () => { el.log.textContent = ''; });
 
   /* 失焦 / 切后台时自动停车，避免按键没松开 */
   window.addEventListener('blur', onFocusLost);
@@ -842,7 +1149,258 @@
     addLog('演示模式：已连接 JDY-23', 'ok');
   }
 
+  /* ---------------- 触感反馈 ---------------- */
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  // 安卓等：navigator.vibrate；iPhone 的 Safari 不支持 vibrate，改由透明 label + 原生 switch 开关触发 Taptic
+  function buzz(ms = 9) {
+    if (isIOS || typeof navigator.vibrate !== 'function') return false;
+    try { return navigator.vibrate(ms); } catch (_) { return false; }
+  }
+
+  function addIOSSwitchHaptic(target) {
+    if (!(isIOS || FORCE_HAPTIC_OVERLAY)) return;
+    if (target.querySelector(':scope > .haptic-trigger')) return;
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.setAttribute('switch', '');
+    input.tabIndex = -1;
+    input.setAttribute('aria-hidden', 'true');
+    // 非 iOS 的 ?hapticdebug=1 也显示出来方便检查布局；iOS 14 及以下没有 switch 属性，直接放弃
+    if (!FORCE_HAPTIC_OVERLAY && (!('switch' in input) || input.switch !== true)) return;
+    input.style.cssText = 'position:absolute;width:1px;height:1px;visibility:hidden;margin:0;';
+    input.addEventListener('click', (e) => e.stopPropagation());
+    const label = document.createElement('label');
+    label.className = 'haptic-trigger';
+    label.setAttribute('aria-hidden', 'true');
+    label.style.cssText = 'position:absolute;inset:0;border-radius:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer;';
+    label.style.touchAction = target.matches('.key') ? 'none' : 'manipulation';
+    label.append(input);
+    if (getComputedStyle(target).position === 'static') target.style.position = 'relative';
+    target.append(label);
+  }
+
+  /* ---------------- 滑杆版 ---------------- */
+  function makeFader(faderEl, { axis, id, positive, negative }) {
+    const knob = faderEl.querySelector('.fader-knob');
+    const fill = faderEl.querySelector('.fader-fill');
+    const control = {
+      pointerId: null,
+      value: 0,
+      cmd: null,
+      usable: 80,
+      render() {
+        const v = this.value;
+        const u = this.usable;
+        if (axis === 'y') {
+          const dy = -v * u;
+          knob.style.transform = `translate(-50%, calc(-50% + ${dy}px))`;
+          const h = Math.abs(v) * u;
+          fill.style.height = h + 'px';
+          fill.style.top = v >= 0 ? `calc(50% - ${h}px)` : '50%';
+        } else {
+          const dx = v * u;
+          knob.style.transform = `translate(calc(-50% + ${dx}px), -50%)`;
+          const w = Math.abs(v) * u;
+          fill.style.width = w + 'px';
+          fill.style.left = v >= 0 ? '50%' : `calc(50% - ${w}px)`;
+        }
+      },
+      measure() {
+        const r = faderEl.getBoundingClientRect();
+        const knobSize = knob.getBoundingClientRect().width || 58;
+        this.usable = Math.max(16, (axis === 'y' ? r.height : r.width) / 2 - knobSize / 2 - 16);
+      },
+      setValue(v) {
+        this.value = Math.max(-1, Math.min(1, v));
+        this.render();
+        let cmd = null;
+        if (this.value > 0.26) cmd = positive;
+        else if (this.value < -0.26) cmd = negative;
+        if (cmd !== this.cmd) {
+          this.cmd = cmd;
+          if (cmd) buzz(6);
+          setCmd(id, cmd);
+        }
+      },
+      applyPointer(event) {
+        const r = faderEl.getBoundingClientRect();
+        let v;
+        if (axis === 'y') v = -(event.clientY - (r.top + r.height / 2)) / this.usable;
+        else v = (event.clientX - (r.left + r.width / 2)) / this.usable;
+        this.setValue(v);
+      },
+      cancel() {
+        const pid = this.pointerId;
+        this.pointerId = null;
+        this.cmd = null;
+        this.value = 0;
+        faderEl.classList.remove('dragging');
+        this.render();
+        if (pid !== null) {
+          try { faderEl.releasePointerCapture(pid); } catch (_) {}
+        }
+      },
+    };
+
+    faderEl.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      if (control.pointerId !== null) return;
+      event.preventDefault();
+      control.pointerId = event.pointerId;
+      faderEl.classList.add('dragging');
+      try { faderEl.setPointerCapture(event.pointerId); } catch (_) {}
+      control.measure();
+      control.applyPointer(event);
+      buzz(8);
+    });
+    faderEl.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== control.pointerId) return;
+      event.preventDefault();
+      control.applyPointer(event);
+    });
+    const end = (event) => {
+      if (event.pointerId !== control.pointerId) return;
+      control.pointerId = null;
+      control.cmd = null;
+      control.value = 0;
+      faderEl.classList.remove('dragging');
+      control.render();
+      setCmd(id, null);
+      buzz(6);
+    };
+    faderEl.addEventListener('pointerup', end);
+    faderEl.addEventListener('pointercancel', end);
+    faderEl.addEventListener('lostpointercapture', end);
+
+    control.render();
+    extraControls.push(control);
+    return control;
+  }
+
+  makeFader(el.throttle, { axis: 'y', id: 'fader-throttle', positive: 'W', negative: 'S' });
+  makeFader(el.steer, { axis: 'x', id: 'fader-steer', positive: 'D', negative: 'A' });
+
+  /* ---------------- 摇杆版 ---------------- */
+  const stickControl = {
+    pointerId: null,
+    cmd: null,
+    centerX: 0,
+    centerY: 0,
+    maxR: 80,
+    cancel() {
+      const pid = this.pointerId;
+      this.pointerId = null;
+      this.cmd = null;
+      el.stick.classList.remove('active');
+      el.stickKnob.style.transform = '';
+      el.stickReadout.textContent = '停';
+      if (pid !== null) {
+        try { el.stick.releasePointerCapture(pid); } catch (_) {}
+      }
+    },
+    moveTo(clientX, clientY) {
+      let dx = clientX - this.centerX;
+      let dy = clientY - this.centerY;
+      const dist = Math.hypot(dx, dy);
+      const k = dist > this.maxR ? this.maxR / dist : 1;
+      dx *= k; dy *= k;
+      el.stickKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      const mag = Math.hypot(dx, dy) / this.maxR;
+      let cmd = null;
+      if (mag > 0.28) {
+        if (Math.abs(dx) >= Math.abs(dy)) cmd = dx > 0 ? 'D' : 'A';
+        else cmd = dy > 0 ? 'S' : 'W';
+      }
+      if (cmd !== this.cmd) {
+        this.cmd = cmd;
+        el.stickReadout.textContent = cmd
+          ? ({ W: '前进', S: '后退', A: '左转', D: '右转' }[cmd])
+          : '停';
+        if (cmd) buzz(6);
+        setCmd('stick', cmd);
+      }
+    },
+  };
+  extraControls.push(stickControl);
+
+  el.stick.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (stickControl.pointerId !== null) return;
+    event.preventDefault();
+    const r = el.stick.getBoundingClientRect();
+    stickControl.centerX = r.left + r.width / 2;
+    stickControl.centerY = r.top + r.height / 2;
+    stickControl.maxR = Math.max(30, r.width / 2 - el.stickKnob.offsetWidth / 2 - 6);
+    stickControl.pointerId = event.pointerId;
+    el.stick.classList.add('active');
+    try { el.stick.setPointerCapture(event.pointerId); } catch (_) {}
+    stickControl.moveTo(event.clientX, event.clientY);
+    buzz(8);
+  });
+  el.stick.addEventListener('pointermove', (event) => {
+    if (event.pointerId !== stickControl.pointerId) return;
+    event.preventDefault();
+    stickControl.moveTo(event.clientX, event.clientY);
+  });
+  const endStick = (event) => {
+    if (event.pointerId !== stickControl.pointerId) return;
+    stickControl.pointerId = null;
+    stickControl.cmd = null;
+    el.stick.classList.remove('active');
+    el.stickKnob.style.transform = '';
+    el.stickReadout.textContent = '停';
+    setCmd('stick', null);
+    buzz(6);
+  };
+  el.stick.addEventListener('pointerup', endStick);
+  el.stick.addEventListener('pointercancel', endStick);
+  el.stick.addEventListener('lostpointercapture', endStick);
+
+  /* ---------------- 界面版本切换 ---------------- */
+  const MODES = ['classic', 'landscape', 'slider', 'joystick'];
+  function setMode(mode) {
+    if (!MODES.includes(mode)) mode = 'classic';
+    releaseInputs();
+    document.body.classList.remove('mode-classic', 'mode-landscape', 'mode-slider', 'mode-joystick');
+    document.body.classList.add('mode-' + mode);
+    document.body.classList.remove('show-log');
+    el.logToggle.setAttribute('aria-pressed', 'false');
+    el.modeButtons.forEach((btn) => {
+      const on = btn.dataset.mode === mode;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    try { localStorage.setItem('carRemoteMode', mode); } catch (_) {}
+  }
+
+  el.modeButtons.forEach((btn) => {
+    btn.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      buzz(8);
+      setMode(btn.dataset.mode);
+    });
+  });
+
+  el.logToggle.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const open = document.body.classList.toggle('show-log');
+    el.logToggle.setAttribute('aria-pressed', open ? 'true' : 'false');
+    buzz(6);
+  });
+
+  // 给所有按钮铺上 iOS 透明 switch 覆盖层（点击时由原生开关触发震动）
+  if (isIOS || FORCE_HAPTIC_OVERLAY) {
+    document.querySelectorAll('button').forEach((btn) => addIOSSwitchHaptic(btn));
+  }
+
   /* 初始化 */
+  let initialMode = params.get('mode');
+  if (!initialMode) {
+    try { initialMode = localStorage.getItem('carRemoteMode'); } catch (_) { initialMode = null; }
+  }
+  setMode(initialMode || 'classic');
   setStatus('off', '未连接');
   renderTracking();
   if (!MOCK && !navigator.bluetooth) el.unsupported.hidden = false;
